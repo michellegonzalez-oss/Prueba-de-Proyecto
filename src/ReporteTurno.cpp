@@ -1,4 +1,3 @@
-// src/ReporteTurno.cpp
 #include "ReporteTurno.h"
 
 namespace calidad {

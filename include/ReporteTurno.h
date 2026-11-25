@@ -1,4 +1,9 @@
+#pragma once
 
+namespace calidad {
+
+class ReporteTurno {
+private:
     int inspeccionadas_ = 0;
     int aceptadas_ = 0;
     int rechazadas_ = 0;
