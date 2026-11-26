@@ -1,4 +1,3 @@
-// include/Bascula.h
 #pragma once
 #include "Calibrable.h"
 #include "Dispositivo.h"
@@ -10,7 +9,6 @@ private:
     double pesoMin_;
     double pesoMax_;
     double desfase_;
-
 public:
     Bascula(const std::string& id, double pesoMin, double pesoMax, double desfaseFabrica);
 
@@ -21,4 +19,4 @@ public:
     bool inspeccionar(const Pieza& pieza) override;
 };
 
-}  // namespace calidad
+}
