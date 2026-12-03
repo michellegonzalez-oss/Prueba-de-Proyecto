@@ -1,25 +1,41 @@
 #pragma once
 #include <string>
-#include <memory>  // Necesario para std::unique_ptr
-
+#include <memory>
 #include "Pieza.h"
+#include "ReglaInspeccion.h"
 
 namespace calidad {
 
 class Dispositivo {
 private:
     std::string id_;
+    std::unique_ptr<ReglaInspeccion> regla_; // Relación HAS-A (Delegado)
 
 public:
-    explicit Dispositivo(std::string id) : id_(std::move(id)) {}
-    virtual ~Dispositivo() = default; // Destructor virtual esencial [3, 5]
+    explicit Dispositivo(std::string id, std::unique_ptr<ReglaInspeccion> regla = nullptr)
+        : id_(std::move(id)), regla_(std::move(regla)) {}
 
-    // Método Prototipo (Constructor Virtual) [1]
+    // Constructor de copia profunda (clona también al delegado)
+    Dispositivo(const Dispositivo& otro)
+        : id_(otro.id_),
+          regla_(otro.regla_ ? otro.regla_->clonar() : nullptr) {}
+
+    virtual ~Dispositivo() = default;
+
+    // Método Prototipo
     virtual std::unique_ptr<Dispositivo> clonar() const = 0;
-
-    // Métodos virtuales de inspección
     virtual std::string descripcion() const = 0;
-    virtual bool inspeccionar(const Pieza& pieza) = 0;
+
+    // Reenvío de la inspección al delegado (con validación de nullptr)
+    virtual bool inspeccionar(const Pieza& pieza) {
+        if (!regla_) return false; // Validación de seguridad
+        return regla_->evaluar(pieza); // Reenvío
+    }
+
+    // Permitir cambiar la regla en tiempo de ejecución
+    void cambiarRegla(std::unique_ptr<ReglaInspeccion> nuevaRegla) {
+        regla_ = std::move(nuevaRegla);
+    }
 
     const std::string& getId() const { return id_; }
     void setId(const std::string& nuevoId) { id_ = nuevoId; }
