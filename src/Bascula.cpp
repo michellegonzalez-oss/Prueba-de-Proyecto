@@ -3,6 +3,10 @@
 
 namespace calidad {
 
+std::unique_ptr<Dispositivo> Bascula::clonar() const {
+    return std::make_unique<Bascula>(*this); // Auto-copia polimórfica [6]
+} 
+
 Bascula::Bascula(const std::string& id, double pesoMin, double pesoMax, double desfaseFabrica)
     : Dispositivo(id), pesoMin_(pesoMin), pesoMax_(pesoMax), desfase_(desfaseFabrica) {}
 
