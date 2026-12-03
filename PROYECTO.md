@@ -695,7 +695,9 @@ git push
 *   ☐ (Opcional) Quien hizo un reto lo tiene en su rama `<matrícula>`, publicada en GitHub y sin integrarla a `main`.
 
 ```
-g++ -Wall -Wextra -std=c++17 -Iinclude src/*.cpp -o celda
+g++ -std=c++17 -Iinclude src/*.cpp -o celda_inspeccion 
+./celda_inspeccion
+
 ```
 
 ```
