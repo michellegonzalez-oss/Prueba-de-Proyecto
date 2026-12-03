@@ -9,6 +9,9 @@ private:
     double tempMax_;
 
 public:
+
+std::unique_ptr<Dispositivo> clonar() const override;
+
     SensorTemperatura(const std::string& id, double tempMax);
 
     std::string descripcion() const override;

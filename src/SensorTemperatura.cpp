@@ -3,6 +3,10 @@
 
 namespace calidad {
 
+std::unique_ptr<Dispositivo> SensorTemperatura::clonar() const {
+    return std::make_unique<SensorTemperatura>(*this);
+}    
+
 SensorTemperatura::SensorTemperatura(const std::string& id, double tempMax)
     : Dispositivo(id), tempMax_(tempMax) {}
 
