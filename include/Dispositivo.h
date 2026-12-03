@@ -22,6 +22,10 @@ public:
 
     virtual ~Dispositivo() = default;
 
+    const std::string& id() const { return id_; }
+    const std::string& getId() const { return id_; }
+    void setId(const std::string& nuevoId) { id_ = nuevoId; }
+
     // Método Prototipo
     virtual std::unique_ptr<Dispositivo> clonar() const = 0;
     virtual std::string descripcion() const = 0;
