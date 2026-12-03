@@ -12,6 +12,9 @@ private:
     double desfase_;
 
 public:
+
+std::unique_ptr<Dispositivo> clonar() const override;
+
     CalibradorLaser(const std::string& id, double largoMin, double largoMax, double desfaseFabrica);
 
     bool necesitaCalibracion() const override;

@@ -3,6 +3,10 @@
 
 namespace calidad {
 
+std::unique_ptr<Dispositivo> CalibradorLaser::clonar() const {
+    return std::make_unique<CalibradorLaser>(*this);
+}
+
 CalibradorLaser::CalibradorLaser(const std::string& id, double largoMin, double largoMax, double desfaseFabrica)
     : Dispositivo(id), largoMin_(largoMin), largoMax_(largoMax), desfase_(desfaseFabrica) {}
 
