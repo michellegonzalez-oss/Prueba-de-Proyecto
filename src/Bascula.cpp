@@ -1,27 +1,25 @@
-// src/Bascula.cpp
 #include "Bascula.h"
 
 namespace calidad {
 
-std::unique_ptr<Dispositivo> Bascula::clonar() const {
-    return std::make_unique<Bascula>(*this); // Auto-copia polimórfica [6]
-} 
+Bascula::Bascula(std::string id, std::unique_ptr<ReglaInspeccion> regla, double desfaseFabrica)
+    : Dispositivo(std::move(id), std::move(regla)), desfase_(desfaseFabrica) {}
 
-Bascula::Bascula(const std::string& id, double pesoMin, double pesoMax, double desfaseFabrica)
-    : Dispositivo(id), pesoMin_(pesoMin), pesoMax_(pesoMax), desfase_(desfaseFabrica) {}
-
-bool Bascula::necesitaCalibracion() const { return desfase_ != 0.0; }
+bool Bascula::necesitaCalibracion() const {
+    return desfase_ != 0.0;
+}
 
 bool Bascula::calibrar() {
     desfase_ = 0.0;
     return true;
 }
 
-std::string Bascula::descripcion() const { return "Báscula de Inspección de Peso"; }
+std::unique_ptr<Dispositivo> Bascula::clonar() const {
+    return std::make_unique<Bascula>(*this);
+}
 
-bool Bascula::inspeccionar(const Pieza& pieza) {
-    double pesoMedido = pieza.peso() + desfase_;
-    return (pesoMedido >= pesoMin_ && pesoMedido <= pesoMax_);
+std::string Bascula::descripcion() const {
+    return "Báscula de Inspección de Peso (Delegada)";
 }
 
 }  // namespace calidad
