@@ -1,62 +1,31 @@
 #include <iostream>
-#include <vector>
-
-#include "CeldaInspeccion.h"
-#include "DatosTurno.h"
-#include "Pieza.h"
+#include "CatalogoDispositivos.h"
 #include "Bascula.h"
-#include "CalibradorLaser.h"
 #include "CamaraVision.h"
 #include "SensorTemperatura.h"
 
 using namespace calidad;
 
 int main() {
-    std::cout << "====================================================\n";
-    std::cout << "  CELDA ROBOTICA DE INSPECCION DE CALIDAD - PARCIAL 3\n";
-    std::cout << "====================================================\n\n";
+    CatalogoDispositivos catalogo;
 
-    // 1. Instanciación de dispositivos con tolerancias según piezasDelTurno()
-    Bascula bascula("B-01", 10.0, 16.0, 2.0);          // Desfase inicial = +2.0 kg
-    CalibradorLaser laser("L-01", 49.8, 50.8, -1.5);   // Desfase inicial = -1.5 mm
-    CamaraVision camara("C-01");
-    SensorTemperatura temp("T-01", 30.0);               // Máximo 30.0 °C
+    // 1. Configurar y registrar modelos maestros (solo aquí se conocen las clases concretas) [8]
+    catalogo.registrar("bascula-estandar", std::make_unique<Bascula>("B-MASTER", 10.0, 16.0, 0.0));
+    catalogo.registrar("camara-hd", std::make_unique<CamaraVision>("C-MASTER"));
+    catalogo.registrar("termometro-laser", std::make_unique<SensorTemperatura>("T-MASTER", 30.0));
 
-    // 2. Configurar Celda (Agregación)
-    CeldaInspeccion celda;
-    celda.agregarDispositivo(&bascula);
-    celda.agregarDispositivo(&laser);
-    celda.agregarDispositivo(&camara);
-    celda.agregarDispositivo(&temp);
-
-    // 3. Fase Pre-Turno: Calibración vía dynamic_cast
-    celda.iniciarTurno();
-
-    // 4. Cargar lote real desde DatosTurno.cpp
-    std::vector<Pieza> lote = piezasDelTurno();
-
-    // 5. Procesar inspecciones
-    std::cout << "\n=== Procesando Piezas del Turno (" << lote.size() << " piezas) ===\n";
-    for (const Pieza& p : lote) {
-        bool aceptada = celda.procesar(p);
-        std::cout << p 
-                  << " | Peso: " << p.peso() << "kg"
-                  << " | Largo: " << p.largo() << "mm"
-                  << " | Temp: " << p.temperatura() << "C"
-                  << " | Defectos: " << p.defectos()
-                  << " -> " << (aceptada ? "[ ACEPTADA ]" : "[ RECHAZADA ]") 
-                  << '\n';
+    // 2. Armar celdas clonando desde el catálogo (sin conocer las clases concretas) [7, 8]
+    auto d1 = catalogo.crear("bascula-estandar");
+    if (d1) {
+        d1->setId("B-CELDA-01"); // Modificamos solo la identificación de la copia [9]
+        std::cout << "Dispositivo Creado: " << d1->getId() << " -> " << d1->descripcion() << '\n';
     }
 
-    // 6. Reporte Final
-    const ReporteTurno& reporte = celda.reporte();
-    std::cout << "\n====================================================\n";
-    std::cout << "               REPORTE FINAL DEL TURNO               \n";
-    std::cout << "====================================================\n";
-    std::cout << " Total Piezas Inspeccionadas : " << reporte.inspeccionadas() << '\n';
-    std::cout << " Total Piezas Aceptadas      : " << reporte.aceptadas() << '\n';
-    std::cout << " Total Piezas Rechazadas     : " << reporte.rechazadas() << '\n';
-    std::cout << "====================================================\n";
+    auto d2 = catalogo.crear("camara-hd");
+    if (d2) {
+        d2->setId("C-CELDA-01");
+        std::cout << "Dispositivo Creado: " << d2->getId() << " -> " << d2->descripcion() << '\n';
+    }
 
     return 0;
 }
