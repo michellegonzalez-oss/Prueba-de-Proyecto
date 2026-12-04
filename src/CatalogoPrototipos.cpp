@@ -1,19 +1,27 @@
-#include "CatalogoDispositivos.h"
+#include "CatalogoPrototipos.h"
+
+#include <utility>
 
 namespace calidad {
 
-void CatalogoDispositivos::registrar(const std::string& clave, std::unique_ptr<Dispositivo> prototipo) {
+void CatalogoPrototipos::registrar(const std::string& clave,
+                                   std::unique_ptr<Dispositivo> prototipo) {
     if (prototipo) {
         prototipos_[clave] = std::move(prototipo);
     }
 }
 
-std::unique_ptr<Dispositivo> CatalogoDispositivos::crear(const std::string& clave) const {
+bool CatalogoPrototipos::contiene(const std::string& clave) const {
+    return prototipos_.find(clave) != prototipos_.end();
+}
+
+std::unique_ptr<Dispositivo> CatalogoPrototipos::crear(const std::string& clave,
+                                                       const std::string& id) const {
     auto it = prototipos_.find(clave);
     if (it == prototipos_.end()) {
-        return nullptr; // Clave no registrada [7]
+        return nullptr;
     }
-    return it->second->clonar(); // Retorna un clon idéntico del prototipo [7]
+    return it->second->clonar(id);
 }
 
 }  // namespace calidad
