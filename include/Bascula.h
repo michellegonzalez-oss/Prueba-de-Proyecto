@@ -1,7 +1,10 @@
 #pragma once
-#include "Dispositivo.h"
+
+#include <memory>
+#include <string>
+
 #include "Calibrable.h"
-#include "ReglaInspeccion.h"
+#include "Dispositivo.h"
 
 namespace calidad {
 
@@ -9,17 +12,15 @@ class Bascula : public Dispositivo, public Calibrable {
 private:
     double desfase_;
 
+    Bascula(const Bascula&) = default;  // solo para clonar()
+
 public:
-    // Constructor adaptado para recibir el delegado (ReglaInspeccion) y el desfase de calibración
-    Bascula(std::string id, std::unique_ptr<ReglaInspeccion> regla, double desfaseFabrica = 0.0);
+    Bascula(const std::string& id, double pesoMin, double pesoMax, double desfaseFabrica);
 
-    // Métodos de Calibrable
-    bool necesitaCalibracion() const override;
     bool calibrar() override;
-
-    // Prototipo y Dispositivo
-    std::unique_ptr<Dispositivo> clonar() const override;
     std::string descripcion() const override;
+    bool inspeccionar(const Pieza& pieza) const override;
+    std::unique_ptr<Dispositivo> clonar(const std::string& nuevoId) const override;
 };
 
 }  // namespace calidad
