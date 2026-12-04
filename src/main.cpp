@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Bascula.h"
+#include "BasculaMin.h"
 #include "CalibradorLaser.h"
 #include "CamaraVision.h"
 #include "CatalogoPrototipos.h"
@@ -20,11 +21,12 @@ int main() {
     catalogo.registrar("laser", std::make_unique<calidad::CalibradorLaser>("PROTO-L", 49.5, 50.5, -0.3));
     catalogo.registrar("camara", std::make_unique<calidad::CamaraVision>("PROTO-V"));
     catalogo.registrar("temperatura", std::make_unique<calidad::SensorTemperatura>("PROTO-T", 20.0, 35.0));
+    catalogo.registrar("bascula-min", std::make_unique<calidad::BasculaMin>("PROTO-W", 11.0));
 
     // 2. La celda se arma con clones: aqui ya no aparece ningun tipo concreto.
     const std::vector<std::pair<std::string, std::string>> plan = {
         {"bascula", "B-01"}, {"laser", "L-01"}, {"camara", "V-01"},
-        {"temperatura", "T-01"}};
+        {"temperatura", "T-01"}, {"bascula-min", "W-01"}};
 
     calidad::CeldaInspeccion celda;
     for (const auto& [clave, id] : plan) {
@@ -48,7 +50,7 @@ int main() {
     // 5. Reporte esperado: los 4 dispositivos originales (6 aceptadas) mas W-01, que ademas
     //    rechaza P-08 (ya rechazada) y P-10 (10.5 kg < 11.0): 5 aceptadas, 7 rechazadas.
     calidad::ReporteTurno esperado(
-        12, 5, {{"B-01", 2}, {"L-01", 2}, {"T-01", 2}, {"V-01", 2}});
+        12, 5, {{"B-01", 2}, {"L-01", 2}, {"T-01", 2}, {"V-01", 2}, {"W-01", 2}});
     std::cout << (celda.reporte() == esperado ? "Reporte correcto" : "Reporte con diferencias")
               << '\n';
     return 0;
