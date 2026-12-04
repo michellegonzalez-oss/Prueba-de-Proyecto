@@ -1,25 +1,20 @@
-#include "Bascula.h"
+#include "BasculaMin.h"
 
-#include "ReglaRango.h"
+#include "ReglaMinima.h"
 
 namespace calidad {
 
-Bascula::Bascula(const std::string& id, double pesoMin, double pesoMax, double desfaseFabrica)
-    : Dispositivo(id, std::make_unique<ReglaRango>(pesoMin, pesoMax)), desfase_(desfaseFabrica) {}
+BasculaMin::BasculaMin(const std::string& id, double pesoMin)
+    : Dispositivo(id, std::make_unique<ReglaMinima>(pesoMin)) {}
 
-bool Bascula::calibrar() {
-    desfase_ = 0.0;
-    return true;
+std::string BasculaMin::descripcion() const { return "Bascula minima"; }
+
+bool BasculaMin::inspeccionar(const Pieza& pieza) const {
+    return regla().acepta(pieza.peso());
 }
 
-std::string Bascula::descripcion() const { return "Bascula"; }
-
-bool Bascula::inspeccionar(const Pieza& pieza) const {
-    return regla().acepta(pieza.peso() + desfase_);  // el dispositivo mide, la regla decide
-}
-
-std::unique_ptr<Dispositivo> Bascula::clonar(const std::string& nuevoId) const {
-    std::unique_ptr<Bascula> copia(new Bascula(*this));  // conserva el desfase actual
+std::unique_ptr<Dispositivo> BasculaMin::clonar(const std::string& nuevoId) const {
+    std::unique_ptr<BasculaMin> copia(new BasculaMin(*this));
     copia->asignarId(nuevoId);
     return copia;
 }

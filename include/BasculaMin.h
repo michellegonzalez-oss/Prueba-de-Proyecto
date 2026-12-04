@@ -7,7 +7,6 @@
 
 namespace calidad {
 
-// Dispositivo de la prueba de extensibilidad: rechaza piezas de menos de pesoMin kg.
 class BasculaMin : public Dispositivo {
 private:
     BasculaMin(const BasculaMin&) = default;  // solo para clonar()
