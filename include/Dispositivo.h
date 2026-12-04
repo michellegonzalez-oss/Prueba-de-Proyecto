@@ -1,48 +1,44 @@
 #pragma once
-#include <string>
+
 #include <memory>
+#include <string>
+
 #include "Pieza.h"
-#include "ReglaInspeccion.h"
+#include "ReglaAceptacion.h"
 
 namespace calidad {
 
+// Clase abstracta: contrato de cualquier dispositivo de la celda.
+//  - Prototipo: clonar() devuelve una copia profunda con un id nuevo.
+//  - Delegacion: la decision de aceptar un valor medido se delega en una ReglaAceptacion.
 class Dispositivo {
 private:
     std::string id_;
-    std::unique_ptr<ReglaInspeccion> regla_; // Relación HAS-A (Delegado)
+    std::unique_ptr<ReglaAceptacion> regla_;  // el dispositivo es duenio de su regla
+
+protected:
+    // Constructor de copia protegido: las derivadas lo usan en clonar(), pero nadie
+    // puede copiar un Dispositivo desde fuera (evita el slicing). Copia profunda de la regla.
+    Dispositivo(const Dispositivo& otro);
+
+    void asignarId(const std::string& id) { id_ = id; }
+    const ReglaAceptacion& regla() const { return *regla_; }  // nunca nula
 
 public:
-    explicit Dispositivo(std::string id, std::unique_ptr<ReglaInspeccion> regla = nullptr)
-        : id_(std::move(id)), regla_(std::move(regla)) {}
+    // Lanza std::invalid_argument si la regla es nula.
+    Dispositivo(const std::string& id, std::unique_ptr<ReglaAceptacion> regla);
+    virtual ~Dispositivo() = default;  // la celda destruye via Dispositivo*
 
-    // Constructor de copia profunda (clona también al delegado)
-    Dispositivo(const Dispositivo& otro)
-        : id_(otro.id_),
-          regla_(otro.regla_ ? otro.regla_->clonar() : nullptr) {}
-
-    virtual ~Dispositivo() = default;
+    Dispositivo& operator=(const Dispositivo&) = delete;
 
     const std::string& id() const { return id_; }
-    const std::string& getId() const { return id_; }
-    void setId(const std::string& nuevoId) { id_ = nuevoId; }
 
-    // Método Prototipo
-    virtual std::unique_ptr<Dispositivo> clonar() const = 0;
+    // Cambia la regla en ejecucion. Devuelve false (y no cambia nada) si la regla es nula.
+    bool setRegla(std::unique_ptr<ReglaAceptacion> regla);
+
     virtual std::string descripcion() const = 0;
-
-    // Reenvío de la inspección al delegado (con validación de nullptr)
-    virtual bool inspeccionar(const Pieza& pieza) {
-        if (!regla_) return false; // Validación de seguridad
-        return regla_->evaluar(pieza); // Reenvío
-    }
-
-    // Permitir cambiar la regla en tiempo de ejecución
-    void cambiarRegla(std::unique_ptr<ReglaInspeccion> nuevaRegla) {
-        regla_ = std::move(nuevaRegla);
-    }
-
-    const std::string& getId() const { return id_; }
-    void setId(const std::string& nuevoId) { id_ = nuevoId; }
+    virtual bool inspeccionar(const Pieza& pieza) const = 0;
+    virtual std::unique_ptr<Dispositivo> clonar(const std::string& nuevoId) const = 0;
 };
 
 }  // namespace calidad
