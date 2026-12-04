@@ -1,5 +1,7 @@
-// include/CalibradorLaser.h
 #pragma once
+
+#include <string>
+
 #include "Calibrable.h"
 #include "Dispositivo.h"
 
@@ -14,11 +16,9 @@ private:
 public:
     CalibradorLaser(const std::string& id, double largoMin, double largoMax, double desfaseFabrica);
 
-    bool necesitaCalibracion() const override;
     bool calibrar() override;
-
     std::string descripcion() const override;
-    bool inspeccionar(const Pieza& pieza) override;
+    bool inspeccionar(const Pieza& pieza) const override;
 };
 
 }  // namespace calidad
