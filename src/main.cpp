@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "Bascula.h"
+#include "BasculaMin.h"
 #include "CalibradorLaser.h"
 #include "CamaraVision.h"
 #include "CeldaInspeccion.h"
@@ -15,7 +16,7 @@ int main() {
     calidad::CalibradorLaser laser("L-01", 49.5, 50.5, -0.3);
     calidad::CamaraVision camara("V-01");
     calidad::SensorTemperatura temperatura("T-01", 20.0, 35.0);
-    // calidad::BasculaMin basculaMin("W-01", 11.0);
+    calidad::BasculaMin basculaMin("W-01", 11.0);
 
     // 2. Celda, agregando por direccion en el orden B, L, V, T
     calidad::CeldaInspeccion celda;
@@ -23,7 +24,7 @@ int main() {
     celda.agregarDispositivo(&laser);
     celda.agregarDispositivo(&camara);
     celda.agregarDispositivo(&temperatura);
-    // celda.agregarDispositivo(&basculaMin);
+    celda.agregarDispositivo(&basculaMin);
 
     // 3. Turno
     celda.iniciarTurno();
