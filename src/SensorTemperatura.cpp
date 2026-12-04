@@ -1,19 +1,22 @@
-// src/SensorTemperatura.cpp
 #include "SensorTemperatura.h"
+
+#include "ReglaRango.h"
 
 namespace calidad {
 
-std::unique_ptr<Dispositivo> SensorTemperatura::clonar() const {
-    return std::make_unique<SensorTemperatura>(*this);
-}    
+SensorTemperatura::SensorTemperatura(const std::string& id, double tempMin, double tempMax)
+    : Dispositivo(id, std::make_unique<ReglaRango>(tempMin, tempMax)) {}
 
-SensorTemperatura::SensorTemperatura(const std::string& id, double tempMax)
-    : Dispositivo(id), tempMax_(tempMax) {}
+std::string SensorTemperatura::descripcion() const { return "Sensor temperatura"; }
 
-std::string SensorTemperatura::descripcion() const { return "Sensor Térmico Infrarrojo"; }
+bool SensorTemperatura::inspeccionar(const Pieza& pieza) const {
+    return regla().acepta(pieza.temperatura());
+}
 
-bool SensorTemperatura::inspeccionar(const Pieza& pieza) {
-    return (pieza.temperatura() <= tempMax_);
+std::unique_ptr<Dispositivo> SensorTemperatura::clonar(const std::string& nuevoId) const {
+    std::unique_ptr<SensorTemperatura> copia(new SensorTemperatura(*this));
+    copia->asignarId(nuevoId);
+    return copia;
 }
 
 }  // namespace calidad

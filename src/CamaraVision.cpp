@@ -1,17 +1,23 @@
-// src/CamaraVision.cpp
 #include "CamaraVision.h"
+
+#include "ReglaRango.h"
 
 namespace calidad {
 
-std::unique_ptr<Dispositivo> CamaraVision::clonar() const {
-    return std::make_unique<CamaraVision>(*this);
+// Regla: 0 defectos (rango [0, 0])
+CamaraVision::CamaraVision(const std::string& id)
+    : Dispositivo(id, std::make_unique<ReglaRango>(0.0, 0.0)) {}
+
+std::string CamaraVision::descripcion() const { return "Camara de vision"; }
+
+bool CamaraVision::inspeccionar(const Pieza& pieza) const {
+    return regla().acepta(pieza.defectos());
 }
-CamaraVision::CamaraVision(const std::string& id) : Dispositivo(id) {}
 
-std::string CamaraVision::descripcion() const { return "Cámara de Visión Artificial"; }
-
-bool CamaraVision::inspeccionar(const Pieza& pieza) {
-    return (pieza.defectos() == 0);
+std::unique_ptr<Dispositivo> CamaraVision::clonar(const std::string& nuevoId) const {
+    std::unique_ptr<CamaraVision> copia(new CamaraVision(*this));
+    copia->asignarId(nuevoId);
+    return copia;
 }
 
 }  // namespace calidad
